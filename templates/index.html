@@ -1,0 +1,304 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Weatherly | Weather Intelligence</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <span class="brand-icon">☀</span>
+            <span>Weatherly</span>
+        </div>
+
+        <p class="menu-label">MENU</p>
+
+        <nav class="navigation">
+
+            <button class="nav-link active" data-page="overview">
+                <span>▦</span> Overview
+            </button>
+
+            <button class="nav-link" data-page="forecast">
+                <span>☀</span> Forecast
+            </button>
+
+            <button class="nav-link" data-page="analytics">
+                <span>▥</span> Analytics
+            </button>
+
+            <button class="nav-link" data-page="settings">
+                <span>⚙</span> Settings
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="live-indicator"></div>
+            Live Weather Service
+            <small>Powered by Open-Meteo</small>
+        </div>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1 id="pageTitle">Overview</h1>
+                <p id="pageSubtitle">Your daily weather overview</p>
+            </div>
+
+            <div class="top-actions">
+
+                <div class="search-box">
+                    <span>⌕</span>
+                    <input type="text" id="cityInput"
+                           placeholder="Search city..." value="Nashik">
+                    <button id="searchBtn">Search</button>
+                </div>
+
+                <button class="theme-toggle" id="themeToggle"
+                        aria-label="Toggle dark mode">
+                    🌙
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <div class="loading-message" id="loadingMessage">
+            Loading weather information...
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+
+        <!-- OVERVIEW -->
+
+        <section class="page-section active" id="overview">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Today's Weather</h2>
+                    <p>Real-time weather conditions</p>
+                </div>
+                <span class="live-badge">● LIVE</span>
+            </div>
+
+            <div class="weather-hero">
+
+                <div>
+                    <p class="hero-location" id="location">Nashik, India</p>
+                    <p class="hero-date" id="currentDate">Today</p>
+
+                    <h2 id="temperature">--°C</h2>
+
+                    <h3 id="condition">Loading...</h3>
+
+                    <p id="feels">Feels like --°C</p>
+                </div>
+
+                <div class="hero-icon" id="weatherIcon">🌤️</div>
+
+            </div>
+
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <span>💧 Humidity</span>
+                    <h2 id="humidity">--%</h2>
+                    <p>Relative humidity</p>
+                </div>
+
+                <div class="stat-card">
+                    <span>💨 Wind Speed</span>
+                    <h2 id="wind">-- km/h</h2>
+                    <p>Current wind</p>
+                </div>
+
+                <div class="stat-card">
+                    <span>🌡 Pressure</span>
+                    <h2 id="pressure">-- hPa</h2>
+                    <p>Surface pressure</p>
+                </div>
+
+                <div class="stat-card">
+                    <span>☀ UV Index</span>
+                    <h2 id="uv">--</h2>
+                    <p>Daily maximum</p>
+                </div>
+
+            </div>
+
+
+            <div class="panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Next Hours</h2>
+                        <p>Upcoming weather conditions</p>
+                    </div>
+
+                    <button class="text-button" data-go="forecast">
+                        View Forecast →
+                    </button>
+                </div>
+
+                <div class="hourly-list" id="overviewHourly"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FORECAST -->
+
+        <section class="page-section" id="forecast">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Weather Forecast</h2>
+                    <p>Explore upcoming weather conditions</p>
+                </div>
+            </div>
+
+            <div class="panel">
+
+                <h2>24-Hour Forecast</h2>
+                <div class="hourly-list" id="hourly"></div>
+
+            </div>
+
+            <div class="panel weekly-panel">
+
+                <h2>7-Day Forecast</h2>
+                <div id="weekly"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ANALYTICS -->
+
+        <section class="page-section" id="analytics">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Weather Analytics</h2>
+                    <p>Understand weather patterns and trends</p>
+                </div>
+            </div>
+
+            <div class="chart-grid">
+
+                <div class="panel">
+                    <h2>Hourly Temperature</h2>
+                    <canvas id="temperatureChart"></canvas>
+                </div>
+
+                <div class="panel">
+                    <h2>Rain Probability</h2>
+                    <canvas id="rainChart"></canvas>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SETTINGS -->
+
+        <section class="page-section" id="settings">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Settings</h2>
+                    <p>Personalize your Weatherly experience</p>
+                </div>
+            </div>
+
+            <div class="panel settings-panel">
+
+                <div class="setting-row">
+                    <div>
+                        <h3>Dark Mode</h3>
+                        <p>Switch between light and dark appearance.</p>
+                    </div>
+
+                    <button id="settingsTheme" class="setting-button">
+                        Toggle Theme
+                    </button>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <h3>Temperature Unit</h3>
+                        <p>Choose your preferred temperature unit.</p>
+                    </div>
+
+                    <select id="temperatureUnit">
+                        <option value="celsius">Celsius (°C)</option>
+                        <option value="fahrenheit">Fahrenheit (°F)</option>
+                    </select>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <h3>Automatic Refresh</h3>
+                        <p>Set how often weather data is updated.</p>
+                    </div>
+
+                    <select id="refreshInterval">
+                        <option value="5">5 minutes</option>
+                        <option value="15" selected>15 minutes</option>
+                        <option value="30">30 minutes</option>
+                    </select>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <h3>Manual Refresh</h3>
+                        <p>Fetch the latest weather information.</p>
+                    </div>
+
+                    <button id="refreshNow" class="setting-button">
+                        ↻ Refresh Now
+                    </button>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <footer>
+            Weatherly © 2026 | Real-time weather powered by Open-Meteo
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>
