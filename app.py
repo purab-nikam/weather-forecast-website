@@ -27,15 +27,17 @@ cache_lock = threading.Lock()
 
 session = requests.Session()
 
+
 retry_strategy = Retry(
-    total=3,
-    connect=3,
-    read=2,
-    status=3,
-    backoff_factor=2,
-    status_forcelist=[429, 500, 502, 503, 504],
+    total=2,
+    connect=2,
+    read=1,
+    status=2,
+    backoff_factor=1,
+    backoff_max=4,
+    status_forcelist=[500, 502, 503, 504],
     allowed_methods=["GET"],
-    respect_retry_after_header=True
+    respect_retry_after_header=False
 )
 
 adapter = HTTPAdapter(max_retries=retry_strategy)
