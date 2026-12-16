@@ -11,22 +11,12 @@ app = Flask(__name__)
 GEO_URL = "https://geocoding-api.open-meteo.com/v1/search"
 WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
 
-# -------------------------------
-# CACHE SETTINGS
-# -------------------------------
-
-CACHE_DURATION = 600  # 10 minutes
+CACHE_DURATION = 600
 
 weather_cache = {}
 cache_lock = threading.Lock()
 
-
-# -------------------------------
-# REQUEST SESSION WITH RETRIES
-# -------------------------------
-
 session = requests.Session()
-
 
 retry_strategy = Retry(
     total=2,
@@ -46,18 +36,10 @@ session.mount("https://", adapter)
 session.mount("http://", adapter)
 
 
-# -------------------------------
-# HOME PAGE
-# -------------------------------
-
 @app.route("/")
 def home():
     return render_template("index.html")
 
-
-# -------------------------------
-# WEATHER API
-# -------------------------------
 
 @app.route("/api/weather")
 def get_weather():
@@ -69,37 +51,20 @@ def get_weather():
             "error": "Please enter a city name"
         }), 400
 
-    # Normalize city name for caching
     cache_key = city.casefold()
 
-    # ---------------------------
-    # CHECK CACHE
-    # ---------------------------
-
     with cache_lock:
-
         cached_data = weather_cache.get(cache_key)
 
         if cached_data:
-
             if time.time() - cached_data["timestamp"] < CACHE_DURATION:
-
                 app.logger.info("Weather cache HIT: %s", city)
-
                 return jsonify(cached_data["data"])
-
             else:
                 del weather_cache[cache_key]
 
-    # ---------------------------
-    # FETCH WEATHER DATA
-    # ---------------------------
-
     try:
-
         app.logger.info("Fetching fresh weather: %s", city)
-
-        # GEOCODING REQUEST
 
         geo = session.get(
             GEO_URL,
@@ -123,14 +88,11 @@ def get_weather():
 
         place = results[0]
 
-        # WEATHER REQUEST
-
         weather = session.get(
             WEATHER_URL,
             params={
                 "latitude": place["latitude"],
                 "longitude": place["longitude"],
-
                 "current": [
                     "temperature_2m",
                     "relative_humidity_2m",
@@ -141,13 +103,11 @@ def get_weather():
                     "wind_speed_10m",
                     "surface_pressure"
                 ],
-
                 "hourly": [
                     "temperature_2m",
                     "precipitation_probability",
                     "weather_code"
                 ],
-
                 "daily": [
                     "weather_code",
                     "temperature_2m_max",
@@ -157,7 +117,6 @@ def get_weather():
                     "sunset",
                     "uv_index_max"
                 ],
-
                 "forecast_days": 7,
                 "timezone": "auto"
             },
@@ -166,10 +125,6 @@ def get_weather():
 
         weather.raise_for_status()
 
-        # -----------------------
-        # RESPONSE DATA
-        # -----------------------
-
         response_data = {
             "location": {
                 "city": place["name"],
@@ -177,16 +132,10 @@ def get_weather():
                 "latitude": place["latitude"],
                 "longitude": place["longitude"]
             },
-
             "weather": weather.json()
         }
 
-        # -----------------------
-        # SAVE IN CACHE
-        # -----------------------
-
         with cache_lock:
-
             weather_cache[cache_key] = {
                 "timestamp": time.time(),
                 "data": response_data
@@ -195,10 +144,6 @@ def get_weather():
         app.logger.info("Weather data cached: %s", city)
 
         return jsonify(response_data)
-
-    # ---------------------------
-    # ERROR HANDLING
-    # ---------------------------
 
     except requests.HTTPError as error:
 
@@ -239,10 +184,6 @@ def get_weather():
             "error": "Unable to process weather information."
         }), 502
 
-
-# -------------------------------
-# RUN APPLICATION
-# -------------------------------
 
 if __name__ == "__main__":
     app.run(debug=False)
